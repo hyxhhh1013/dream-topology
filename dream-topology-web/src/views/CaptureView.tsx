@@ -410,13 +410,17 @@ export default function CaptureView({ onGenerate }: { onGenerate?: (data?: any) 
                   <div className="max-w-sm text-center space-y-1.5">
                     <p
                       className={`text-sm font-semibold tracking-tight transition-colors ${
-                        isRecording ? 'text-violet-500 dark:text-violet-300' : 'text-slate-600 dark:text-slate-300'
+                        isRecording ? 'text-violet-500 dark:text-violet-300' : 'text-slate-700 dark:text-slate-200'
                       }`}
                     >
                       {isRecording ? '正在实时捕捉潜意识声纹...' : '轻触星轨球，口述你刚醒来的梦'}
                     </p>
-                    <p className="text-xs text-slate-400 dark:text-slate-500 leading-relaxed line-clamp-2 px-4 italic">
-                      {dreamText || (isRecording ? '请开始讲述你的梦境画面、人物或情绪...' : '“我梦见在一座漂浮于星海的玻璃高塔里飞翔...”')}
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 px-4">
+                      {dreamText
+                        ? `已捕获 ${dreamText.length} 字 · 可在下方编辑微调后生成拓扑`
+                        : isRecording
+                          ? '请开始讲述你的梦境画面、人物或情绪...'
+                          : '“我梦见在一座漂浮于星海的玻璃高塔里飞翔...”'}
                     </p>
                   </div>
                 </motion.div>
@@ -432,13 +436,13 @@ export default function CaptureView({ onGenerate }: { onGenerate?: (data?: any) 
                     value={dreamText}
                     onChange={(e) => setDreamText(e.target.value)}
                     placeholder="写下你记得的梦境画面、关键意象、人物或醒来时的情绪波动……也可以点击下方示例梦境一键体验。"
-                    className="w-full flex-1 min-h-[175px] bg-slate-900/[0.03] dark:bg-[#080B18]/65 border border-indigo-500/12 dark:border-indigo-400/15 focus:border-violet-500/50 focus:ring-2 focus:ring-violet-500/15 rounded-2xl p-4 sm:p-5 text-sm leading-7 text-slate-800 dark:text-slate-100 focus:outline-none transition-all resize-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className="w-full flex-1 min-h-[175px] bg-slate-900/[0.03] dark:bg-[#080B18]/65 border border-indigo-500/15 dark:border-indigo-400/15 focus:border-violet-500/50 focus:ring-2 focus:ring-violet-500/15 rounded-2xl p-4 sm:p-5 text-sm leading-7 text-slate-800 dark:text-slate-100 focus:outline-none transition-all resize-none placeholder:text-slate-500/80 dark:placeholder:text-slate-400/70"
                   />
                   <div className="flex items-center justify-between mt-2 px-1">
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
                       {dreamText.length > 0 && dreamText.length < 5 ? '建议至少输入 5 个字以提取有效意象' : '支持中文 / 英文自然叙述'}
                     </span>
-                    <span className="text-[11px] font-mono-tech text-slate-400 dark:text-slate-500">
+                    <span className="text-[11px] font-mono-tech text-slate-500 dark:text-slate-400">
                       {dreamText.length} chars
                     </span>
                   </div>
@@ -488,16 +492,32 @@ export default function CaptureView({ onGenerate }: { onGenerate?: (data?: any) 
               type="button"
               onClick={handleGenerate}
               disabled={isAnalyzing || !dreamText.trim()}
-              className="group relative w-full mt-5 h-12 rounded-2xl overflow-hidden shadow-[0_12px_28px_-6px_rgba(99,102,241,0.5)] hover:shadow-[0_16px_36px_-6px_rgba(139,92,246,0.65)] active:scale-[0.985] transition-all duration-300 disabled:opacity-45 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
+              className="group relative w-full mt-5 h-12 rounded-2xl overflow-hidden shadow-[0_12px_28px_-6px_rgba(99,102,241,0.5)] hover:shadow-[0_16px_36px_-6px_rgba(139,92,246,0.65)] active:scale-[0.985] transition-all duration-300 disabled:shadow-none disabled:cursor-not-allowed cursor-pointer"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 bg-[length:200%_auto] animate-gradient-x" />
-              <div className="relative flex items-center justify-center gap-2.5 text-white font-semibold text-xs sm:text-sm tracking-[0.12em]">
+              <div
+                className={`absolute inset-0 transition-opacity duration-300 ${
+                  !dreamText.trim() && !isAnalyzing
+                    ? 'bg-slate-200 dark:bg-white/[0.08]'
+                    : 'bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 bg-[length:200%_auto] animate-gradient-x'
+                }`}
+              />
+              <div
+                className={`relative flex items-center justify-center gap-2.5 font-semibold text-xs sm:text-sm tracking-[0.12em] ${
+                  !dreamText.trim() && !isAnalyzing ? 'text-slate-500 dark:text-slate-400' : 'text-white'
+                }`}
+              >
                 {isAnalyzing ? (
                   <Loader2 size={16} className="animate-spin" />
                 ) : (
                   <BrainCircuit size={17} className="group-hover:rotate-12 transition-transform duration-500" />
                 )}
-                <span>{isAnalyzing ? 'GLM-4 正在解构意象与绘制拓扑...' : '生成潜意识拓扑解析'}</span>
+                <span>
+                  {isAnalyzing
+                    ? 'GLM-4 正在解构意象与绘制拓扑...'
+                    : !dreamText.trim()
+                      ? '请先输入或选择一个梦境示例'
+                      : '生成潜意识拓扑解析'}
+                </span>
               </div>
             </button>
           </div>
@@ -514,7 +534,10 @@ export default function CaptureView({ onGenerate }: { onGenerate?: (data?: any) 
                   </div>
                   <span className="text-[10px] font-mono-tech font-semibold text-slate-400 uppercase tracking-wider">REM 心率</span>
                 </div>
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping" />
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500" />
+                </span>
               </div>
               <div className="flex items-baseline gap-1.5">
                 <span className="text-3xl font-bold font-mono-tech text-slate-900 dark:text-white tracking-tight">

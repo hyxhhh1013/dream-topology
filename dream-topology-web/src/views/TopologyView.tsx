@@ -384,32 +384,58 @@ export default function TopologyView({
             );
           })}
 
-          {/* 选中节点的浮层释义卡片 */}
-          <AnimatePresence>
-            {activeNode && (
+          {/* 选中的节点不再覆盖画布内的左下角节点 */}
+        </section>
+
+        {/* 独立节点释义观测栏（彻底避免与左下角意象节点重叠） */}
+        <section className="glass-panel rounded-2xl px-4 sm:px-5 py-3.5 transition-all">
+          <AnimatePresence mode="wait">
+            {activeNode ? (
               <motion.div
-                initial={{ opacity: 0, y: 12 }}
+                key={activeNode.id}
+                initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 12 }}
-                className="absolute bottom-3.5 left-3.5 right-3.5 sm:left-4 sm:right-auto sm:max-w-md z-30 px-4 py-3 rounded-2xl bg-white/92 dark:bg-[#0D1022]/92 backdrop-blur-xl border border-violet-400/30 shadow-xl"
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18 }}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
               >
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2 h-2 rounded-full ${activeNode.accent}`} />
-                    <span className="text-xs font-bold text-slate-900 dark:text-white">{activeNode.label}</span>
-                    <span className="text-[10px] font-mono-tech text-indigo-500 dark:text-violet-300">
-                      {activeNode.category}
-                    </span>
+                <div className="flex items-start sm:items-center gap-3 min-w-0">
+                  <span className={`w-2.5 h-2.5 mt-1 sm:mt-0 rounded-full shrink-0 ${activeNode.accent} ${activeNode.glow}`} />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-bold text-slate-900 dark:text-white">{activeNode.label}</span>
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono-tech bg-indigo-500/12 dark:bg-violet-500/20 text-indigo-600 dark:text-violet-300">
+                        {activeNode.category}
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-1">
+                      {activeNode.meaning}
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedNodeId(null)}
-                    className="text-[10px] font-mono-tech text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
-                  >
-                    收起
-                  </button>
                 </div>
-                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{activeNode.meaning}</p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedNodeId(null)}
+                  className="self-end sm:self-center shrink-0 px-3 py-1 rounded-full text-[11px] font-mono-tech bg-slate-900/5 dark:bg-white/8 text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                >
+                  收起
+                </button>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="idle-hint"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400"
+              >
+                <div className="flex items-center gap-2">
+                  <Orbit size={14} className="text-violet-400 shrink-0" />
+                  <span>点击上方星群中的任意意象节点，即可在此展开对应的荣格原型释义。</span>
+                </div>
+                <span className="hidden sm:inline font-mono-tech text-[10px] uppercase tracking-widest text-indigo-500/80 dark:text-violet-300/70">
+                  {graphNodes.length} NODES ACTIVE
+                </span>
               </motion.div>
             )}
           </AnimatePresence>

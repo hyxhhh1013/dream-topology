@@ -18,64 +18,90 @@ type TarotViewProps = {
   emotion?: string;
 };
 
+const QUICK_QUESTIONS = [
+  '这段梦境最想提醒我什么？',
+  '近期压力与焦虑的破局点在哪里？',
+  '接下来一周的情绪与行动指引？',
+];
+
+const SPREAD_SLOTS = [
+  { roman: 'I', label: '过去 · 潜因', en: 'PAST' },
+  { roman: 'II', label: '现在 · 觉察', en: 'PRESENT' },
+  { roman: 'III', label: '未来 · 指引', en: 'FUTURE' },
+];
+
 // Sub-component for individual card with flip animation
 function TarotCardItem({ card, favorited, onToggleFavorite, index }: { card: TarotReadingCard, favorited: boolean, onToggleFavorite: (card: TarotReadingCard) => void, index: number }) {
   const [isFlipped, setIsFlipped] = useState(false);
+  const slot = SPREAD_SLOTS[index] || { roman: `P${card.position}`, label: `牌位 ${card.position}`, en: 'CARD' };
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsFlipped(true);
-    }, 500 + index * 400);
+    }, 450 + index * 380);
     return () => clearTimeout(timer);
   }, [index]);
 
   return (
-    <div className="perspective-1000 w-full aspect-[2/3] max-h-[220px] sm:max-h-[320px]">
+    <div className="perspective-1000 w-full aspect-[2/3] max-h-[260px] sm:max-h-[340px]">
       <motion.div
         className="relative w-full h-full transition-all duration-700 preserve-3d"
         initial={false}
         animate={{ rotateY: isFlipped ? 180 : 0 }}
       >
         {/* Card Back */}
-        <div className="absolute inset-0 w-full h-full backface-hidden rounded-xl border border-apple-blue/30 bg-gradient-to-br from-[#1A1D29] to-[#0B0D14] flex flex-col items-center justify-center p-2 shadow-lg">
-          <div className="w-full h-full rounded-lg border border-apple-blue/10 flex flex-col items-center justify-center overflow-hidden relative">
-            <Sparkles size={16} className="text-apple-blue/40" />
+        <div className="absolute inset-0 w-full h-full backface-hidden rounded-2xl border border-violet-400/35 bg-gradient-to-b from-[#171B36] via-[#10142A] to-[#0A0D1D] flex flex-col items-center justify-center p-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.45)]">
+          <div className="w-full h-full rounded-xl border border-violet-300/20 flex flex-col items-center justify-center relative overflow-hidden">
+            <div className="w-14 h-14 rounded-full border border-dashed border-violet-300/30 flex items-center justify-center">
+              <Sparkles size={18} className="text-violet-300/75" />
+            </div>
+            <span className="mt-3 text-[9px] font-mono-tech uppercase tracking-[0.22em] text-violet-300/60">
+              {slot.roman}
+            </span>
           </div>
         </div>
 
         {/* Card Front */}
-        <div className="absolute inset-0 w-full h-full backface-hidden rounded-xl border border-white/10 bg-white dark:bg-[#1C1D26] flex flex-col p-3 shadow-xl overflow-hidden" style={{ transform: 'rotateY(180deg)' }}>
+        <div
+          className="absolute inset-0 w-full h-full backface-hidden rounded-2xl border border-indigo-400/25 bg-white/95 dark:bg-gradient-to-b dark:from-[#191E3A] dark:to-[#10142A] flex flex-col p-3 sm:p-4 shadow-xl overflow-hidden"
+          style={{ transform: 'rotateY(180deg)' }}
+        >
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[8px] font-black text-apple-blue uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-apple-blue/5">
-              P{card.position}
+            <span className="text-[9px] font-mono-tech font-semibold text-indigo-600 dark:text-violet-300 uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/10 dark:bg-violet-500/20">
+              {slot.roman} · {slot.en}
             </span>
-            <button 
+            <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onToggleFavorite(card);
-              }} 
-              className={`${favorited ? 'text-red-500' : 'text-gray-300 dark:text-gray-600'} transition-all`}
+              }}
+              className={`${favorited ? 'text-rose-500' : 'text-slate-300 dark:text-slate-600 hover:text-rose-400'} transition-colors cursor-pointer`}
+              aria-label="收藏此牌"
             >
               <Heart size={14} fill={favorited ? 'currentColor' : 'none'} />
             </button>
           </div>
-          
+
           <div className="flex-1 flex flex-col items-center justify-center text-center">
-            <p className="text-3xl sm:text-5xl mb-1 drop-shadow-sm">
-              {card.card_emoji || '🔮'}
-            </p>
-            <h3 className="text-xs sm:text-lg font-black text-gray-900 dark:text-white tracking-tight leading-tight truncate w-full">
+            <p className="text-3xl sm:text-5xl mb-1.5 drop-shadow-sm">{card.card_emoji || '✦'}</p>
+            <h3 className="font-editorial text-sm sm:text-lg font-semibold text-slate-900 dark:text-white tracking-tight leading-tight truncate w-full">
               {card.card_name}
             </h3>
-            <span className={`mt-1 text-[7px] sm:text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full ${card.is_reversed ? 'text-orange-500 bg-orange-500/10' : 'text-emerald-500 bg-emerald-500/10'}`}>
-              {card.is_reversed ? 'Rev' : 'Up'}
+            <span
+              className={`mt-1.5 text-[9px] font-mono-tech font-semibold uppercase px-2 py-0.5 rounded-full ${
+                card.is_reversed
+                  ? 'text-amber-600 dark:text-amber-300 bg-amber-500/12 border border-amber-400/25'
+                  : 'text-emerald-600 dark:text-emerald-300 bg-emerald-500/12 border border-emerald-400/25'
+              }`}
+            >
+              {card.is_reversed ? '逆位 · REV' : '正位 · UP'}
             </span>
           </div>
 
-          {/* Mobile meaning - more compact */}
-          <div className="mt-2 pt-2 border-t border-gray-100 dark:border-white/5 hidden sm:block">
-            <p className="text-[10px] leading-tight text-gray-600 dark:text-gray-400">
-              {card.is_reversed ? card.reversed_meaning.substring(0, 30) + '...' : card.upright_meaning.substring(0, 30) + '...'}
+          <div className="mt-2 pt-2 border-t border-slate-200/70 dark:border-white/10 hidden sm:block">
+            <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-2">
+              {card.is_reversed ? card.reversed_meaning : card.upright_meaning}
             </p>
           </div>
         </div>
@@ -194,132 +220,263 @@ export default function TarotView({ onBack, dreamText, emotion }: TarotViewProps
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: '100%' }}
       transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-      className="fixed inset-0 z-[80] bg-apple-gray-light dark:bg-apple-black overflow-y-auto"
+      className="fixed inset-0 z-[80] bg-[#F5F4FB] dark:bg-[#070913] overflow-y-auto"
     >
-      {/* Persistant Background Glows */}
+      {/* Seamless Nocturnal Astral Backdrop */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-apple-purple/10 blur-[120px] rounded-full animate-pulse" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-apple-blue/10 blur-[120px] rounded-full animate-pulse animation-delay-2000" />
+        <div className="absolute inset-0 astral-grid opacity-70 dark:opacity-100" />
+        <div className="absolute top-[-12%] left-[-8%] w-[52%] h-[52%] bg-violet-600/20 blur-[130px] rounded-full animate-blob" />
+        <div className="absolute bottom-[-12%] right-[-8%] w-[52%] h-[52%] bg-indigo-500/18 blur-[130px] rounded-full animate-blob animation-delay-2000" />
       </div>
 
-      <div className="max-w-4xl mx-auto min-h-screen px-4 sm:px-8 pt-4 sm:pt-12 pb-20 relative z-10">
-        <header className="flex items-center justify-between sticky top-0 py-3 bg-apple-gray-light/75 dark:bg-apple-black/75 backdrop-blur-xl z-20 -mx-4 px-4 sm:-mx-8 sm:px-8">
-          <button onClick={onBack} className="w-9 h-9 rounded-full glass-panel flex items-center justify-center text-gray-700 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 active:scale-90 transition-all">
+      <div className="max-w-4xl mx-auto px-4 sm:px-8 pt-4 sm:pt-8 pb-16 relative z-10">
+        <header className="flex items-center justify-between sticky top-0 py-3 bg-[#F5F4FB]/85 dark:bg-[#070913]/85 backdrop-blur-xl z-20 -mx-4 px-4 sm:-mx-8 sm:px-8 border-b border-indigo-500/10 dark:border-white/6">
+          <button
+            type="button"
+            onClick={onBack}
+            className="w-9 h-9 rounded-full glass-panel flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-violet-300 active:scale-90 transition-all cursor-pointer"
+            aria-label="返回拓扑解析"
+          >
             <ChevronLeft size={18} />
           </button>
           <div className="flex flex-col items-center">
-            <h2 className="font-black tracking-[0.2em] text-gray-900 dark:text-white uppercase text-xs sm:text-sm">梦境塔罗</h2>
-            <span className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mt-0.5">Dream Divination</span>
+            <h2 className="font-editorial font-semibold tracking-wider text-slate-900 dark:text-white text-base sm:text-lg">
+              梦境塔罗
+            </h2>
+            <span className="text-[9px] font-mono-tech text-indigo-500 dark:text-violet-300/80 uppercase tracking-[0.22em]">
+              THREE-CARD DIVINATION
+            </span>
           </div>
-          <button onClick={shareImage} disabled={!reading || isSharing} className="w-9 h-9 rounded-full glass-panel flex items-center justify-center text-apple-blue disabled:opacity-50 hover:bg-black/5 dark:hover:bg-white/5 active:scale-90 transition-all">
-            {isSharing ? <Loader2 size={16} className="animate-spin" /> : <Share2 size={16} />}
+          <button
+            type="button"
+            onClick={shareImage}
+            disabled={!reading || isSharing}
+            className="w-9 h-9 rounded-full glass-panel flex items-center justify-center text-indigo-600 dark:text-violet-300 disabled:opacity-40 active:scale-90 transition-all cursor-pointer"
+            aria-label="导出塔罗解读长图"
+          >
+            {isSharing ? <Loader2 size={15} className="animate-spin" /> : <Share2 size={15} />}
           </button>
         </header>
 
-        <nav className="flex gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-xl mt-4">
-          <button onClick={() => setActiveTab('draw')} className={`flex-1 py-2 rounded-lg text-[10px] sm:text-xs font-black uppercase tracking-widest transition-all ${activeTab === 'draw' ? 'bg-white dark:bg-[#2c2c2e] text-apple-blue shadow-sm' : 'text-gray-500'}`}>
-            抽牌
+        <nav className="grid grid-cols-3 gap-1 p-1 glass-panel rounded-2xl mt-5">
+          <button
+            type="button"
+            onClick={() => setActiveTab('draw')}
+            className={`py-2 rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer ${
+              activeTab === 'draw'
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-[0_4px_14px_rgba(99,102,241,0.35)]'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            }`}
+          >
+            抽牌解读
           </button>
-          <button onClick={loadHistory} className={`flex-1 py-2 rounded-lg text-[10px] sm:text-xs font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all ${activeTab === 'history' ? 'bg-white dark:bg-[#2c2c2e] text-apple-blue shadow-sm' : 'text-gray-500'}`}>
-            <History size={12} /> 历史
+          <button
+            type="button"
+            onClick={loadHistory}
+            className={`py-2 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'history'
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-[0_4px_14px_rgba(99,102,241,0.35)]'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            }`}
+          >
+            <History size={13} /> 历史记录
           </button>
-          <button onClick={loadFavorites} className={`flex-1 py-2 rounded-lg text-[10px] sm:text-xs font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all ${activeTab === 'favorites' ? 'bg-white dark:bg-[#2c2c2e] text-apple-blue shadow-sm' : 'text-gray-500'}`}>
-            <BookMarked size={12} /> 收藏
+          <button
+            type="button"
+            onClick={loadFavorites}
+            className={`py-2 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'favorites'
+                ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-[0_4px_14px_rgba(99,102,241,0.35)]'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            }`}
+          >
+            <BookMarked size={13} /> 收藏牌库
           </button>
         </nav>
 
         {activeTab === 'draw' && (
-          <section className="mt-3 flex flex-col gap-3">
-            <div className="glass-panel rounded-2xl p-3 bg-white/80 dark:bg-white/5 border border-black/5 dark:border-white/10 shadow-sm">
-              <div className="flex items-center gap-2 mb-1.5">
-                <Sparkles size={12} className="text-apple-purple" />
-                <p className="text-[9px] font-black text-gray-500 dark:text-gray-400 tracking-widest uppercase">潜意识提问</p>
+          <section className="mt-5 flex flex-col gap-5">
+            <div className="glass-panel rounded-3xl p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <div className="flex items-center gap-2">
+                  <Sparkles size={14} className="text-violet-400" />
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 tracking-wide">潜意识提问（可选）</p>
+                </div>
+                {dreamText && (
+                  <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-violet-500/12 border border-violet-400/25 text-indigo-600 dark:text-violet-300">
+                    已联动当前梦境上下文
+                  </span>
+                )}
               </div>
-              <div className="relative">
-                <textarea
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  placeholder="想问潜意识什么？"
-                  className="w-full min-h-[50px] rounded-xl bg-black/5 dark:bg-black/30 border border-transparent focus:border-apple-blue/30 focus:bg-white dark:focus:bg-black/50 p-2.5 text-xs text-gray-800 dark:text-gray-200 outline-none transition-all placeholder-gray-400 resize-none"
-                />
-                <button 
-                  onClick={handleDraw} 
-                  disabled={isDrawing} 
-                  className="absolute bottom-1.5 right-1.5 w-8 h-8 rounded-full bg-gradient-to-r from-apple-purple to-apple-blue text-white disabled:opacity-60 flex items-center justify-center shadow-lg active:scale-90 transition-all"
-                >
-                  {isDrawing ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-                </button>
+
+              <textarea
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                placeholder="默念你想问潜意识的问题，例如：这段梦境想提醒我面对什么？留空则默认围绕最近梦境抽牌……"
+                className="w-full min-h-[76px] rounded-2xl bg-slate-900/[0.03] dark:bg-[#080B18]/70 border border-indigo-500/15 dark:border-indigo-400/18 focus:border-violet-500/50 focus:ring-2 focus:ring-violet-500/15 p-3.5 text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-100 outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500 resize-none"
+              />
+
+              <div className="flex flex-wrap gap-2 mt-3">
+                {QUICK_QUESTIONS.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => setQuestion(q)}
+                    className="px-3 py-1 rounded-full text-[11px] font-medium bg-indigo-500/8 hover:bg-indigo-500/16 dark:bg-white/[0.05] dark:hover:bg-violet-500/20 text-slate-600 dark:text-slate-300 border border-indigo-500/12 dark:border-white/10 transition-colors cursor-pointer"
+                  >
+                    {q}
+                  </button>
+                ))}
               </div>
             </div>
 
             <AnimatePresence mode="wait">
+              {!isDrawing && !reading && (
+                <motion.div
+                  key="tarot-deck-idle"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="glass-panel rounded-[2rem] p-6 sm:p-8 flex flex-col items-center gap-6"
+                >
+                  <div className="text-center space-y-1">
+                    <p className="text-[10px] font-mono-tech uppercase tracking-[0.22em] text-indigo-500 dark:text-violet-300">
+                      MAJOR ARCANA · THREE-CARD SPREAD
+                    </p>
+                    <h3 className="font-editorial text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">
+                      静心片刻，翻开你的三张潜意识牌阵
+                    </h3>
+                  </div>
+
+                  {/* 三张待翻开的暗夜星轨卡背 */}
+                  <div className="grid grid-cols-3 gap-3 sm:gap-5 w-full max-w-2xl">
+                    {SPREAD_SLOTS.map((slot, i) => (
+                      <motion.button
+                        key={slot.roman}
+                        type="button"
+                        onClick={handleDraw}
+                        whileHover={{ y: -8, scale: 1.02 }}
+                        whileTap={{ scale: 0.97 }}
+                        transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+                        className="group relative aspect-[2/3] max-h-[240px] sm:max-h-[280px] rounded-2xl border border-violet-400/30 bg-gradient-to-b from-[#171C3A] via-[#10142C] to-[#090C1C] p-2.5 sm:p-3 shadow-[0_14px_34px_rgba(15,23,42,0.35)] hover:border-violet-300/70 hover:shadow-[0_18px_44px_rgba(124,58,237,0.4)] transition-all cursor-pointer"
+                      >
+                        <div className="w-full h-full rounded-xl border border-violet-300/20 flex flex-col items-center justify-between py-4 px-2 relative overflow-hidden">
+                          <span className="text-[10px] font-mono-tech tracking-[0.2em] text-violet-300/75">{slot.roman}</span>
+                          <div className="relative w-12 h-12 sm:w-16 sm:h-16 rounded-full border border-dashed border-violet-300/35 flex items-center justify-center group-hover:rotate-45 transition-transform duration-700">
+                            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-violet-500/15 border border-violet-300/35 flex items-center justify-center">
+                              <Sparkles size={15} className="text-violet-200" />
+                            </div>
+                          </div>
+                          <div className="text-center">
+                            <p className="text-[11px] sm:text-xs font-semibold text-violet-100">{slot.label}</p>
+                            <p className="text-[9px] font-mono-tech tracking-[0.18em] text-violet-300/55 mt-0.5">
+                              {i === 1 ? 'CLICK TO DRAW' : slot.en}
+                            </p>
+                          </div>
+                        </div>
+                      </motion.button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleDraw}
+                    className="group relative w-full max-w-md h-12 rounded-2xl overflow-hidden shadow-[0_12px_28px_-6px_rgba(99,102,241,0.5)] hover:shadow-[0_16px_36px_-6px_rgba(139,92,246,0.65)] active:scale-[0.985] transition-all cursor-pointer"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 bg-[length:200%_auto] animate-gradient-x" />
+                    <div className="relative flex items-center justify-center gap-2 text-white font-semibold text-xs sm:text-sm tracking-[0.12em]">
+                      <Sparkles size={16} />
+                      <span>抽取三张潜意识塔罗牌</span>
+                    </div>
+                  </button>
+                </motion.div>
+              )}
+
               {isDrawing && !reading && (
-                <motion.div 
+                <motion.div
+                  key="tarot-shuffling"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  className="flex flex-col items-center justify-center py-8 gap-4"
+                  className="glass-panel rounded-[2rem] flex flex-col items-center justify-center py-16 gap-6"
                 >
-                  <div className="relative w-20 h-30 flex items-center justify-center">
+                  <div className="relative w-24 h-36 flex items-center justify-center">
                     {[0, 1, 2].map((i) => (
                       <motion.div
                         key={i}
-                        className="absolute w-full h-full rounded-xl border border-apple-blue/20 bg-[#0B0D14]"
-                        animate={{ 
-                          x: [0, (i - 1) * 25, 0],
-                          rotate: [0, (i - 1) * 8, 0],
+                        className="absolute w-full h-full rounded-2xl border border-violet-400/40 bg-gradient-to-b from-[#171C3A] to-[#0B0E1D] shadow-xl flex items-center justify-center"
+                        animate={{
+                          x: [0, (i - 1) * 34, 0],
+                          rotate: [0, (i - 1) * 10, 0],
                         }}
-                        transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.1 }}
-                      />
+                        transition={{ duration: 1.4, repeat: Infinity, delay: i * 0.12 }}
+                      >
+                        <Sparkles size={18} className="text-violet-300/70" />
+                      </motion.div>
                     ))}
                   </div>
-                  <p className="text-[9px] font-black text-apple-blue animate-pulse tracking-widest uppercase">Connecting...</p>
+                  <p className="text-xs font-mono-tech text-violet-400 animate-pulse tracking-[0.2em] uppercase">
+                    Shuffling Major Arcana...
+                  </p>
                 </motion.div>
               )}
 
               {reading && (
-                <motion.div 
+                <motion.div
+                  key="tarot-reading"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="flex flex-col gap-4"
+                  className="flex flex-col gap-5"
                 >
-                  {/* Card Spread Area - Three in a row on mobile */}
-                  <div className="flex flex-col gap-2">
-                    <div className="grid grid-cols-3 gap-2">
-                      {reading.cards.map((card, idx) => (
-                        <TarotCardItem 
-                          key={card.id} 
-                          card={card} 
-                          index={idx}
-                          favorited={favoriteCodes.has(card.card_code)}
-                          onToggleFavorite={handleToggleFavorite}
-                        />
-                      ))}
-                    </div>
+                  <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+                    {reading.cards.map((card, idx) => (
+                      <TarotCardItem
+                        key={card.id}
+                        card={card}
+                        index={idx}
+                        favorited={favoriteCodes.has(card.card_code)}
+                        onToggleFavorite={handleToggleFavorite}
+                      />
+                    ))}
                   </div>
 
-                  {/* AI Interpretation Area - Compact */}
-                  <div className="glass-panel rounded-2xl p-4 bg-gradient-to-br from-white/90 to-[#F7FAFF] dark:from-[#1C1D26]/90 dark:to-[#111218] border border-apple-blue/10 shadow-lg">
-                    <div className="flex items-center gap-2.5 mb-3">
-                      <div className="w-8 h-8 rounded-lg bg-apple-blue/10 flex items-center justify-center shrink-0">
-                        <Sparkles size={16} className="text-apple-blue" />
+                  <div className="glass-panel rounded-3xl p-5 sm:p-6">
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-violet-500/15 border border-violet-400/25 flex items-center justify-center shrink-0">
+                          <Sparkles size={16} className="text-violet-400" />
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="font-editorial text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate">
+                            {reading.ai_summary}
+                          </h4>
+                          <p className="text-[10px] font-mono-tech text-indigo-500 dark:text-violet-300 uppercase tracking-[0.16em]">
+                            AI DIVINATION INSIGHT
+                          </p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-black text-gray-900 dark:text-white truncate">{reading.ai_summary}</h4>
-                        <p className="text-[9px] text-apple-blue font-bold uppercase tracking-widest mt-0.5">AI Insights</p>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={handleDraw}
+                        className="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-indigo-500/12 hover:bg-indigo-500/20 text-indigo-600 dark:text-violet-200 border border-indigo-400/25 transition-colors cursor-pointer"
+                      >
+                        重新抽牌
+                      </button>
                     </div>
-                    
-                    <p className="text-[11px] text-gray-700 dark:text-gray-300 leading-relaxed font-medium bg-black/5 dark:bg-white/5 p-3 rounded-xl italic">
-                      "{reading.ai_interpretation}"
+
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-200 leading-7 bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-900/6 dark:border-white/8 p-4 rounded-2xl">
+                      {reading.ai_interpretation}
                     </p>
 
                     {!!reading.advice?.length && (
-                      <div className="mt-4 flex flex-wrap gap-1.5">
+                      <div className="mt-4 flex flex-wrap gap-2">
                         {reading.advice.map((a, i) => (
-                          <div key={i} className="px-2.5 py-1 rounded-lg bg-apple-purple/5 border border-apple-purple/10 text-apple-purple text-[9px] font-bold flex items-center gap-1">
-                            <div className="w-1 h-1 rounded-full bg-apple-purple" />
-                            {a}
+                          <div
+                            key={i}
+                            className="px-3 py-1.5 rounded-xl bg-violet-500/10 border border-violet-400/20 text-indigo-700 dark:text-violet-200 text-xs font-medium flex items-center gap-1.5"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
+                            <span>{a}</span>
                           </div>
                         ))}
                       </div>

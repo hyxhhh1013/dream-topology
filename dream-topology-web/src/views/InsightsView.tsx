@@ -211,32 +211,46 @@ export default function InsightsView({ dreamData }: { dreamData?: any }) {
           >
             {/* 核心统计卡片 */}
             <section className="grid grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-4">
-              <div className="glass-panel rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col gap-2 sm:gap-3 shadow-sm dark:shadow-none bg-white/80 dark:bg-transparent border border-black/5 dark:border-white/5 group hover:bg-white dark:hover:bg-white/5 transition-all">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-apple-blue/10 dark:bg-apple-blue/20 flex items-center justify-center text-apple-blue group-hover:scale-110 transition-transform">
-                  <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
+              <div className="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col gap-2.5 group transition-all hover:border-violet-400/35">
+                <div className="flex items-center justify-between">
+                  <div className="w-9 h-9 rounded-xl bg-indigo-500/12 border border-indigo-400/20 flex items-center justify-center text-indigo-500 dark:text-sky-300 group-hover:scale-105 transition-transform">
+                    <TrendingUp className="w-4 h-4" />
+                  </div>
+                  {recentSymbols.length === 0 && (
+                    <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-slate-900/5 dark:bg-white/8 text-slate-400">
+                      示例基线
+                    </span>
+                  )}
                 </div>
                 <div>
-                  <p className="text-[9px] sm:text-xs text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider transition-colors">月度高频符号</p>
-                  <p className="text-sm sm:text-xl font-bold text-gray-900 dark:text-white mt-0.5 sm:mt-1 transition-colors truncate" title={recentSymbols.length > 0 ? recentSymbols.map(s => s.name).join(' / ') : '迷宫 / 坠落'}>
+                  <p className="text-[10px] font-mono-tech text-slate-400 uppercase tracking-widest">月度高频符号</p>
+                  <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white mt-1 truncate" title={recentSymbols.length > 0 ? recentSymbols.map(s => s.name).join(' / ') : '迷宫 / 坠落'}>
                     {recentSymbols.length > 0 
                       ? recentSymbols.map(s => s.name).join(' / ') 
                       : '迷宫 / 坠落'}
                   </p>
                 </div>
               </div>
-              <div className="glass-panel rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col gap-2 sm:gap-3 shadow-sm dark:shadow-none bg-white/80 dark:bg-transparent border border-black/5 dark:border-white/5 group hover:bg-white dark:hover:bg-white/5 transition-all">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-apple-purple/10 dark:bg-apple-purple/20 flex items-center justify-center text-apple-purple group-hover:scale-110 transition-transform">
-                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
+              <div className="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col gap-2.5 group transition-all hover:border-violet-400/35">
+                <div className="flex items-center justify-between">
+                  <div className="w-9 h-9 rounded-xl bg-violet-500/12 border border-violet-400/20 flex items-center justify-center text-violet-500 dark:text-violet-300 group-hover:scale-105 transition-transform">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  {!dreamData?.analysis?.overall_archetype && (
+                    <span className="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-slate-900/5 dark:bg-white/8 text-slate-400">
+                      示例基线
+                    </span>
+                  )}
                 </div>
                 <div>
-                  <p className="text-[9px] sm:text-xs text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider transition-colors">主导心理原型</p>
-                  <p className="text-sm sm:text-xl font-bold text-gray-900 dark:text-white mt-0.5 sm:mt-1 transition-colors flex items-baseline">
+                  <p className="text-[10px] font-mono-tech text-slate-400 uppercase tracking-widest">主导心理原型</p>
+                  <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white mt-1 flex items-baseline">
                     <span className="truncate" title={dreamData && dreamData.analysis && dreamData.analysis.overall_archetype ? dreamData.analysis.overall_archetype : '阿尼玛'}>
                       {dreamData && dreamData.analysis && dreamData.analysis.overall_archetype
-                        ? dreamData.analysis.overall_archetype.split('（')[0].split('(')[0] // 兼容中英文括号
-                        : '阿尼玛'} 
+                        ? dreamData.analysis.overall_archetype.split('（')[0].split('(')[0]
+                        : '阿尼玛'}
                     </span>
-                    <span className="text-[10px] sm:text-sm font-normal text-gray-500 dark:text-gray-400 ml-1.5 shrink-0">{archetypeConfidencePct ?? 45}%</span>
+                    <span className="text-xs sm:text-sm font-mono-tech text-indigo-500 dark:text-violet-300 ml-2 shrink-0">{archetypeConfidencePct ?? 45}%</span>
                   </p>
                 </div>
               </div>
@@ -279,8 +293,10 @@ export default function InsightsView({ dreamData }: { dreamData?: any }) {
                     />
                   ))
                 ) : (
-                  <div className="col-span-1 md:col-span-2 py-8 flex justify-center text-gray-500 text-xs sm:text-sm">
-                    暂无符号记录，快去解析一个梦境吧！
+                  <div className="col-span-1 md:col-span-2 py-8 px-6 rounded-3xl border border-dashed border-indigo-500/20 dark:border-violet-400/20 bg-slate-900/[0.02] dark:bg-white/[0.02] flex flex-col items-center justify-center text-center gap-2">
+                    <Sparkles size={18} className="text-violet-400/70" />
+                    <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">暂无个人符号记录</p>
+                    <p className="text-[11px] text-slate-400">前往左侧「捕梦」页输入或选择示例梦境完成一次解析，你的专属符号库会自动沉淀在这里。</p>
                   </div>
                 )}
               </div>
@@ -308,10 +324,11 @@ export default function InsightsView({ dreamData }: { dreamData?: any }) {
                     </div>
                     
                     <button 
+                      type="button"
                       onClick={() => setShowMeditation(true)}
-                      className="w-full py-2.5 sm:py-3.5 bg-gray-900 dark:bg-white text-white dark:text-black rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm transition-all active:scale-95 flex items-center justify-center gap-2 shadow-md hover:opacity-90"
+                      className="w-full py-3 sm:py-3.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 hover:brightness-110 text-white rounded-xl sm:rounded-2xl font-semibold text-xs sm:text-sm tracking-wide transition-all active:scale-[0.985] flex items-center justify-center gap-2 shadow-[0_10px_24px_-6px_rgba(99,102,241,0.5)] cursor-pointer"
                     >
-                      开始今日练习 <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      开始今日练习 <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
                 </motion.div>
@@ -409,11 +426,13 @@ export default function InsightsView({ dreamData }: { dreamData?: any }) {
               )}
             </div>
             
-            <div className="mt-2 sm:mt-4 text-center">
-              <button className="text-[10px] sm:text-sm font-bold text-gray-400 hover:text-apple-blue transition-colors">
-                加载更多历史记录
-              </button>
-            </div>
+            {filteredDreams.length > 0 && (
+              <div className="mt-2 sm:mt-4 text-center">
+                <span className="text-[11px] font-mono-tech text-slate-400">
+                  共 {filteredDreams.length} 条梦境记录
+                </span>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

@@ -104,7 +104,7 @@ function App() {
     <div
       className={`relative min-h-screen transition-colors duration-500 ${
         isDarkMode ? 'bg-[#070913] text-slate-100' : 'bg-[#F5F4FB] text-[#161829]'
-      } overflow-x-hidden pb-24 selection:bg-violet-500/30`}
+      } overflow-x-hidden pb-24 md:pb-0 selection:bg-violet-500/30`}
     >
       {/* 全局 Toast 提示 */}
       <AnimatePresence>
@@ -155,37 +155,31 @@ function App() {
         />
       </div>
 
-      {/* 顶部浮动快捷操作区（返回主站 + 昼夜切换） */}
-      <div className="fixed top-4 right-4 md:top-6 md:right-7 z-50 flex items-center gap-2">
+      {/* 移动端顶部快捷区（桌面端收归左侧导航栏底部，彻底消除右上角拥挤） */}
+      <div className="fixed top-4 right-4 z-50 flex md:hidden items-center gap-2">
         <a
           href="https://hyxhhh.site/"
           target="_blank"
           rel="noopener noreferrer"
-          className="hidden sm:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full glass-panel text-[11px] font-mono-tech tracking-wider text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-violet-300 transition-colors"
+          className="inline-flex items-center gap-1 h-9 px-3 rounded-full glass-panel text-[11px] font-mono-tech tracking-wider text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-violet-300 transition-colors"
           title="访问作者个人门户 hyxhhh.site"
         >
           <span>奕轩.Dev</span>
-          <ArrowUpRight size={12} className="opacity-70" />
+          <ArrowUpRight size={11} className="opacity-75" />
         </a>
         <motion.button
-          whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.94 }}
           onClick={toggleTheme}
-          className="w-10 h-10 rounded-full glass-panel flex items-center justify-center transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-full glass-panel flex items-center justify-center transition-colors cursor-pointer"
           aria-label={isDarkMode ? '切换浅色晨雾主题' : '切换暗夜星轨主题'}
-          title={isDarkMode ? '切换晨雾模式' : '切换暗夜模式'}
         >
-          {isDarkMode ? (
-            <Sun size={17} className="text-amber-300" />
-          ) : (
-            <Moon size={17} className="text-indigo-600" />
-          )}
+          {isDarkMode ? <Sun size={16} className="text-amber-300" /> : <Moon size={16} className="text-indigo-600" />}
         </motion.button>
       </div>
 
       {/* 主视图区域 */}
       <div className="md:pl-24 w-full min-h-screen flex justify-center">
-        <main className="relative z-10 w-full max-w-md md:max-w-3xl lg:max-w-5xl h-full min-h-screen pt-16 md:pt-14 px-4 sm:px-6 pb-24 md:pb-12">
+        <main className="relative z-10 w-full max-w-md md:max-w-3xl lg:max-w-5xl pt-16 md:pt-10 px-4 sm:px-6 pb-8 md:pb-10">
           <AnimatePresence mode="wait">
             {activeTab === 'capture' && (
               <motion.div
@@ -303,10 +297,28 @@ function App() {
           />
         </div>
 
-        {/* 桌面端底部版本标记 */}
-        <div className="hidden md:flex flex-col items-center gap-1 opacity-50">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-          <span className="text-[9px] font-mono-tech tracking-widest text-slate-400">V2</span>
+        {/* 桌面端底部控制区（主题切换 + 作者主站回链） */}
+        <div className="hidden md:flex flex-col items-center gap-3">
+          <motion.button
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.94 }}
+            onClick={toggleTheme}
+            className="w-10 h-10 rounded-xl bg-slate-900/5 dark:bg-white/[0.06] hover:bg-indigo-500/12 dark:hover:bg-violet-500/20 border border-slate-900/8 dark:border-white/10 flex items-center justify-center transition-colors cursor-pointer"
+            aria-label={isDarkMode ? '切换浅色晨雾主题' : '切换暗夜星轨主题'}
+            title={isDarkMode ? '切换晨雾模式' : '切换暗夜模式'}
+          >
+            {isDarkMode ? <Sun size={16} className="text-amber-300" /> : <Moon size={16} className="text-indigo-600" />}
+          </motion.button>
+          <a
+            href="https://hyxhhh.site/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex flex-col items-center gap-0.5 text-[9px] font-mono-tech tracking-wider text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-violet-300 transition-colors"
+            title="访问作者个人门户 hyxhhh.site"
+          >
+            <ArrowUpRight size={12} />
+            <span>奕轩</span>
+          </a>
         </div>
       </nav>
     </div>
@@ -331,7 +343,7 @@ function NavItem({
       className={`relative flex flex-col items-center justify-center w-16 py-1.5 rounded-xl transition-all duration-300 cursor-pointer group ${
         isActive
           ? 'text-indigo-600 dark:text-violet-300'
-          : 'text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200'
+          : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
       }`}
     >
       {isActive && (

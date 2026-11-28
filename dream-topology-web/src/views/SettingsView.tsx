@@ -180,9 +180,10 @@ export default function SettingsView() {
                 </p>
               </div>
             </div>
-            <button 
+            <button
+              type="button"
               onClick={() => setShowAuthView(true)}
-              className="px-4 sm:px-6 py-1.5 sm:py-2 bg-apple-blue text-white rounded-full text-xs sm:text-sm font-bold transition-colors hover:bg-blue-600 shrink-0"
+              className="px-4 sm:px-6 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-full text-xs sm:text-sm font-semibold shadow-[0_6px_18px_rgba(99,102,241,0.35)] transition-all shrink-0 cursor-pointer"
             >
               登录 / 注册
             </button>
@@ -235,14 +236,14 @@ export default function SettingsView() {
         </button>
       )}
       
-      <div className="text-center mt-2 sm:mt-4 space-y-1">
-        <p className="text-[10px] text-gray-400 uppercase tracking-widest">
-          Dream Topology · Crafted by{' '}
+      <div className="text-center mt-4 space-y-1">
+        <p className="text-[11px] font-mono-tech text-slate-500 dark:text-slate-400 tracking-wider">
+          DREAM TOPOLOGY · CRAFTED BY{' '}
           <a
             href="https://hyxhhh.site/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-apple-purple hover:underline"
+            className="text-indigo-600 dark:text-violet-300 hover:underline font-semibold"
           >
             奕轩.Dev (hyxhhh.site)
           </a>
