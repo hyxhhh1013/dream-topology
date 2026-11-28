@@ -156,24 +156,44 @@ export default function InsightsView({ dreamData }: { dreamData?: any }) {
       transition={{ duration: 0.5 }}
       className="flex flex-col h-full gap-4 pb-16 sm:pb-10"
     >
-      <header className="flex justify-between items-end mb-2 sm:mb-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900 dark:text-white transition-colors">洞察</h1>
-          <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mt-0.5 sm:mt-1 transition-colors">探索你的潜意识百科</p>
+      <header className="flex justify-between items-end mb-2">
+        <div className="space-y-1">
+          <div className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-indigo-500 dark:text-violet-300">
+            INSIGHTS // SUBCONSCIOUS ARCHIVE
+          </div>
+          <h1 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white transition-colors">
+            潜意识洞察
+          </h1>
+          <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm transition-colors">
+            回顾你的意象词典、梦境档案与心理原型走势
+          </p>
         </div>
       </header>
 
       {/* 顶部标签切换 */}
-      <div className="flex p-1 bg-black/5 dark:bg-white/5 rounded-xl sm:rounded-2xl transition-colors">
-        <button 
+      <div className="relative flex p-1 glass-panel rounded-2xl">
+        <motion.div
+          layoutId="insightsTabIndicator"
+          className="absolute inset-y-1 w-[calc(50%-4px)] bg-gradient-to-r from-indigo-600 to-violet-600 rounded-xl shadow-[0_4px_14px_rgba(99,102,241,0.3)]"
+          initial={false}
+          animate={{ x: activeTab === 'stats' ? 0 : '100%' }}
+          transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+        />
+        <button
+          type="button"
           onClick={() => setActiveTab('stats')}
-          className={`flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-lg sm:rounded-xl transition-all duration-300 ${activeTab === 'stats' ? 'bg-white dark:bg-[#2c2c2e] text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-300'}`}
+          className={`relative z-10 flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
+            activeTab === 'stats' ? 'text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+          }`}
         >
           数据统计
         </button>
-        <button 
+        <button
+          type="button"
           onClick={() => setActiveTab('journal')}
-          className={`flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-lg sm:rounded-xl transition-all duration-300 ${activeTab === 'journal' ? 'bg-white dark:bg-[#2c2c2e] text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-800 dark:hover:text-gray-300'}`}
+          className={`relative z-10 flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer ${
+            activeTab === 'journal' ? 'text-white' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+          }`}
         >
           梦境日记
         </button>
@@ -429,37 +449,39 @@ export default function InsightsView({ dreamData }: { dreamData?: any }) {
   );
 }
 
-function SymbolCard({ icon, name, archetype, count, trend, desc, onClick }: { icon: string, name: string, archetype: string, count: number, trend: 'up' | 'down', desc: string, onClick?: () => void }) {
+function SymbolCard({ name, archetype, count, trend, desc, onClick }: { icon?: string, name: string, archetype: string, count: number, trend: 'up' | 'down', desc: string, onClick?: () => void }) {
   return (
-    <motion.div 
+    <motion.div
       onClick={onClick}
-      whileHover={{ scale: 1.01 }}
-      className="glass-panel rounded-3xl p-5 flex flex-col gap-3 transition-all shadow-sm dark:shadow-none bg-white/90 dark:bg-transparent border border-black/5 dark:border-white/5 cursor-pointer h-full"
+      whileHover={{ y: -2 }}
+      className="glass-panel rounded-3xl p-5 flex flex-col gap-3 transition-all cursor-pointer h-full hover:border-violet-400/35"
     >
       <div className="flex justify-between items-start">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-white dark:bg-black/40 flex items-center justify-center text-2xl shadow-sm transition-colors border border-black/5 dark:border-white/5">
-            {icon}
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500/15 to-indigo-500/15 border border-violet-400/20 flex items-center justify-center text-indigo-600 dark:text-violet-300 shrink-0">
+            <Sparkles size={18} />
           </div>
           <div>
-            <h3 className="font-bold text-gray-900 dark:text-white transition-colors text-base">{name}</h3>
-            <p className="text-xs text-gray-600 dark:text-gray-400 transition-colors font-medium mt-0.5 max-w-[120px] truncate" title={archetype}>原型：{archetype}</p>
+            <h3 className="font-bold text-slate-900 dark:text-white transition-colors text-base">{name}</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 transition-colors font-medium mt-0.5 max-w-[140px] truncate" title={archetype}>
+              原型：{archetype}
+            </p>
           </div>
         </div>
         <div className="flex flex-col items-end">
-          <span className="text-[10px] font-bold text-gray-500 dark:text-gray-500 uppercase tracking-widest transition-colors mb-1">本月出现</span>
+          <span className="text-[10px] font-mono-tech text-slate-400 uppercase tracking-widest mb-1">频次</span>
           <div className="flex items-center gap-1">
-            <span className="text-xl font-black text-gray-900 dark:text-white transition-colors">{count}</span>
-            <span className="text-xs text-gray-500 font-medium">次</span>
+            <span className="text-xl font-bold font-mono-tech text-slate-900 dark:text-white">{count}</span>
+            <span className="text-xs text-slate-400">次</span>
             {trend === 'up' ? (
-              <TrendingUp size={14} className="text-red-500 ml-1" />
+              <TrendingUp size={13} className="text-rose-400 ml-0.5" />
             ) : (
-              <TrendingUp size={14} className="text-green-500 ml-1 transform rotate-180 scale-y-[-1]" />
+              <TrendingUp size={13} className="text-emerald-400 ml-0.5 transform rotate-180 scale-y-[-1]" />
             )}
           </div>
         </div>
       </div>
-      <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed bg-white/50 dark:bg-black/20 p-4 rounded-2xl transition-colors font-medium line-clamp-3">
+      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-900/5 dark:border-white/6 p-3.5 rounded-2xl line-clamp-3">
         {desc}
       </p>
     </motion.div>

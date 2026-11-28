@@ -3,22 +3,26 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-apple-black: #000000;
-  --color-apple-gray-dark: #1c1c1e;
-  --color-apple-gray-light: #f2f2f7;
-  --color-apple-blue: #007aff;
-  --color-apple-purple: #af52de;
+  --color-apple-black: #070913;
+  --color-apple-gray-dark: #121526;
+  --color-apple-gray-light: #f5f4fb;
+  --color-apple-blue: #6366f1;
+  --color-apple-purple: #8b5cf6;
+  --color-astral-cyan: #38bdf8;
+  --color-astral-rose: #f472b6;
 }
 
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-  background-color: #f2f2f7; /* Default light mode background */
-  color: #1c1c1e; /* Changed from #000000 to a slightly softer black for better readability */
+  font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  background-color: #f5f4fb;
+  color: #161829;
+  color-scheme: light;
 }
 
 html.dark {
-  background-color: #000000;
-  color: #ffffff;
+  background-color: #070913;
+  color: #f1f5f9;
+  color-scheme: dark;
 }
 
 body {
@@ -27,41 +31,72 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-/* 玻璃拟态公用类 */
+.font-editorial {
+  font-family: "Noto Serif SC", Georgia, "Times New Roman", serif;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Celestial frosted glass surfaces */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.95); /* Further increased opacity for light mode to ensure text is readable */
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04); /* Slightly stronger shadow */
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(99, 102, 241, 0.12);
+  box-shadow:
+    0 12px 32px -12px rgba(49, 46, 129, 0.1),
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .dark .glass-panel {
-  background: rgba(28, 28, 30, 0.6); /* Dark mode glass */
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: none; /* Remove shadow in dark mode */
+  background: linear-gradient(155deg, rgba(22, 26, 48, 0.76), rgba(12, 15, 30, 0.72));
+  border: 1px solid rgba(165, 180, 252, 0.14);
+  box-shadow:
+    0 18px 44px -18px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* 动画系统 */
+/* Subtle nocturnal starlight dot grid */
+.astral-grid {
+  background-image:
+    radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgba(99, 102, 241, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px, 96px 96px, 96px 96px;
+}
+
+.dark .astral-grid {
+  background-image:
+    radial-gradient(rgba(196, 181, 253, 0.22) 1px, transparent 1px),
+    linear-gradient(to right, rgba(165, 180, 252, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 180, 252, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px, 96px 96px, 96px 96px;
+}
+
+/* Animations */
 @keyframes blob {
   0% { transform: translate(0px, 0px) scale(1); }
-  33% { transform: translate(30px, -50px) scale(1.1); }
-  66% { transform: translate(-20px, 20px) scale(0.9); }
+  33% { transform: translate(28px, -42px) scale(1.08); }
+  66% { transform: translate(-18px, 18px) scale(0.94); }
   100% { transform: translate(0px, 0px) scale(1); }
 }
 
 .animate-blob {
-  animation: blob 10s infinite alternate ease-in-out;
+  animation: blob 14s infinite alternate ease-in-out;
 }
 
 .animation-delay-2000 {
-  animation-delay: 2s;
+  animation-delay: 2.5s;
 }
 
 .animation-delay-4000 {
-  animation-delay: 4s;
+  animation-delay: 5s;
 }
 
 @keyframes gradient-x {
@@ -70,22 +105,31 @@ body {
 }
 
 .animate-gradient-x {
-  animation: gradient-x 3s ease infinite;
+  animation: gradient-x 4s ease infinite;
 }
 
 @keyframes siri-wave {
-  0% { transform: scale(1); opacity: 0.8; }
-  50% { transform: scale(1.2); opacity: 0.4; }
-  100% { transform: scale(1); opacity: 0.8; }
+  0% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.18); opacity: 0.35; }
+  100% { transform: scale(1); opacity: 0.75; }
 }
 
 .animate-siri-wave {
-  animation: siri-wave 2s infinite ease-in-out;
+  animation: siri-wave 2.4s infinite ease-in-out;
 }
 
 .animate-siri-wave-delayed {
-  animation: siri-wave 2s infinite ease-in-out;
-  animation-delay: 1s;
+  animation: siri-wave 2.4s infinite ease-in-out;
+  animation-delay: 1.2s;
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 26s linear infinite;
 }
 
 @keyframes dash {
@@ -94,12 +138,12 @@ body {
   }
 }
 
-/* 隐藏滚动条但保留滚动功能 */
+/* Hide scrollbars cleanly */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
 .no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

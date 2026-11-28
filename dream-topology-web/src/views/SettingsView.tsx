@@ -130,12 +130,17 @@ export default function SettingsView() {
       transition={{ duration: 0.5 }}
       className="flex flex-col h-full gap-4 pb-16 sm:pb-10"
     >
-      <header className="mb-2 sm:mb-4">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900 dark:text-white transition-colors">设置</h1>
+      <header className="mb-2 sm:mb-4 space-y-1">
+        <div className="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-indigo-500 dark:text-violet-300">
+          PREFERENCES // ACCOUNT &amp; PRIVACY
+        </div>
+        <h1 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white transition-colors">
+          设置
+        </h1>
       </header>
 
       {/* 用户资料卡片 */}
-      <section className="glass-panel rounded-2xl sm:rounded-[2rem] p-4 sm:p-6 flex items-center justify-between transition-colors border border-black/5 dark:border-white/5 shadow-sm dark:shadow-none bg-white/80 dark:bg-transparent">
+      <section className="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex items-center justify-between transition-colors">
         {isLoggedIn ? (
           <>
             <div className="flex items-center gap-3 sm:gap-4">
