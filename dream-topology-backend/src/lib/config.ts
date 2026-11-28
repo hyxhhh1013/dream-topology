@@ -62,8 +62,10 @@ export const config = {
     return isProduction ? ['https://dream.hyxhhh.site'] : ['http://localhost:5173'];
   },
 
-  // AI model names
-  AI_CHAT_MODEL: process.env.AI_CHAT_MODEL || 'deepseek-chat',
+  // AI model names (auto-align default chat model when OPENAI_BASE_URL points to Zhipu BigModel)
+  AI_CHAT_MODEL:
+    process.env.AI_CHAT_MODEL ||
+    ((process.env.OPENAI_BASE_URL || '').includes('bigmodel.cn') ? 'glm-4-flash' : 'deepseek-chat'),
   AI_EMBEDDING_MODEL: process.env.AI_EMBEDDING_MODEL || 'embedding-3',
   AI_IMAGE_MODEL: process.env.AI_IMAGE_MODEL || 'cogview-3',
 };
