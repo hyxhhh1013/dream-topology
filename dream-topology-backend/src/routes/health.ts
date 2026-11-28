@@ -5,6 +5,29 @@ import { getUserId } from '../middleware/auth';
 
 const healthRouter = new Hono();
 
+// Service & DB health check: GET /api/health
+healthRouter.get('/', async (c) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    return c.json({
+      status: 'ok',
+      service: 'dream-topology-backend',
+      db: 'connected',
+      timestamp: new Date().toISOString(),
+    });
+  } catch {
+    return c.json(
+      {
+        status: 'degraded',
+        service: 'dream-topology-backend',
+        db: 'disconnected',
+        timestamp: new Date().toISOString(),
+      },
+      503,
+    );
+  }
+});
+
 // 8. Get user's dream records for calendar
 healthRouter.get('/user/dreams', async (c) => {
   try {

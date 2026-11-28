@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import crypto from 'crypto';
 import { z } from 'zod';
 import * as bcrypt from 'bcryptjs';
 import { prisma } from '../index';
@@ -9,7 +10,7 @@ const authRouter = new Hono();
 
 const registerSchema = z.object({
   email: z.string().email('Invalid email format'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
   name: z.string().min(1, 'Name is required').max(100),
 });
 
@@ -35,8 +36,8 @@ authRouter.post('/register', async (c) => {
   }
 
   // Hash password
-  const password_hash = await bcrypt.hash(password, 10);
-  const encryption_key = `enc_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  const password_hash = await bcrypt.hash(password, 12);
+  const encryption_key = crypto.randomBytes(24).toString('hex');
 
   // Create user
   const user = await prisma.user.create({

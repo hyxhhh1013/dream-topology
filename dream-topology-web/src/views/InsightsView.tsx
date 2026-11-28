@@ -216,7 +216,7 @@ export default function InsightsView({ dreamData }: { dreamData?: any }) {
                         ? dreamData.analysis.overall_archetype.split('（')[0].split('(')[0] // 兼容中英文括号
                         : '阿尼玛'} 
                     </span>
-                    <span className="text-[10px] sm:text-sm font-normal text-gray-500 dark:text-gray-400 ml-1.5 shrink-0">45%</span>
+                    <span className="text-[10px] sm:text-sm font-normal text-gray-500 dark:text-gray-400 ml-1.5 shrink-0">{archetypeConfidencePct ?? 45}%</span>
                   </p>
                 </div>
               </div>
@@ -353,7 +353,6 @@ export default function InsightsView({ dreamData }: { dreamData?: any }) {
                   </select>
                 </div>
               </div>
-            </div>
             </div>
 
             {/* 日记列表项 */}

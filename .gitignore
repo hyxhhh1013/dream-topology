@@ -27,3 +27,8 @@ Thumbs.db
 .vscode/
 
 .env.production
+**/.env
+**/.env.production
+deploy.js
+probe*.js
+zip-backend.js

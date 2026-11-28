@@ -230,8 +230,18 @@ export default function SettingsView() {
         </button>
       )}
       
-      <div className="text-center mt-2 sm:mt-4">
-        <p className="text-[9px] text-gray-400 uppercase tracking-widest">Dream Topology v1.0 (Hackathon)</p>
+      <div className="text-center mt-2 sm:mt-4 space-y-1">
+        <p className="text-[10px] text-gray-400 uppercase tracking-widest">
+          Dream Topology · Crafted by{' '}
+          <a
+            href="https://hyxhhh.site/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-apple-purple hover:underline"
+          >
+            奕轩.Dev (hyxhhh.site)
+          </a>
+        </p>
       </div>
 
       <AnimatePresence>

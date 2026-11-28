@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, Lock, User as UserIcon, ArrowRight, Loader2 } from 'lucide-react';
-import { registerUser, loginUser, setAuthToken } from '../services/api';
+import { registerUser, loginUser } from '../services/api';
 
 interface AuthViewProps {
   onClose: () => void;

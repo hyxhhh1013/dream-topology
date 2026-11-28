@@ -9,6 +9,7 @@ import aiRouter from './routes/ai';
 import authRouter from './routes/auth';
 import healthRouter from './routes/health';
 import tarotRouter from './routes/tarot';
+import { apiRateLimit, aiRateLimit, authRateLimit } from './middleware/rateLimit';
 
 export const prisma = new PrismaClient();
 
@@ -48,6 +49,11 @@ app.use('*', cors({
 }));
 
 app.use('*', logger());
+app.use('/api/*', apiRateLimit);
+app.use('/api/ai/*', aiRateLimit);
+app.use('/api/tarot/draw', aiRateLimit);
+app.use('/api/auth/login', authRateLimit);
+app.use('/api/auth/register', authRateLimit);
 
 // Routes
 app.get('/', (c) => c.text('Dream Topology API is running!'));
@@ -60,7 +66,7 @@ app.route('/api/tarot', tarotRouter);
 async function main() {
   console.log(`Starting Dream Topology Backend...`);
   console.log(`Environment: ${config.NODE_ENV}`);
-  console.log(`Port: ${config.PORT}`);
+  console.log(`Bind: ${config.HOST}:${config.PORT}`);
   console.log(`CORS origins: ${JSON.stringify(config.corsOrigins)}`);
 
   try {
@@ -72,6 +78,7 @@ async function main() {
 
   serve({
     fetch: app.fetch,
+    hostname: config.HOST,
     port: config.PORT,
   });
 }

@@ -1,16 +1,37 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Mic, Network, BookOpen, Settings, Sun, Moon } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import CaptureView from './views/CaptureView';
-import TopologyView from './views/TopologyView';
-import InsightsView from './views/InsightsView';
-import SettingsView from './views/SettingsView';
-import TarotView from './views/TarotView';
 import './App.css';
+
+const TopologyView = lazy(() => import('./views/TopologyView'));
+const InsightsView = lazy(() => import('./views/InsightsView'));
+const SettingsView = lazy(() => import('./views/SettingsView'));
+const TarotView = lazy(() => import('./views/TarotView'));
+
+const THEME_STORAGE_KEY = 'dreamtop_theme';
+
+function ViewLoader() {
+  return (
+    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-sm text-gray-500 dark:text-gray-400">
+      <div className="w-7 h-7 rounded-full border-2 border-apple-purple/30 border-t-apple-purple animate-spin" />
+      <span>正在加载梦境视图...</span>
+    </div>
+  );
+}
 
 function App() {
   const [activeTab, setActiveTab] = useState('capture');
-  const [isDarkMode, setIsDarkMode] = useState(false); // Default to light mode
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'dark') return true;
+      if (saved === 'light') return false;
+    } catch {
+      // ignore storage errors
+    }
+    return false;
+  });
   const [toast, setToast] = useState<{message: string, visible: boolean}>({ message: '', visible: false });
   const [dreamData, setDreamData] = useState<any>(null); // Store parsed dream data
   const [showTarot, setShowTarot] = useState(false);
@@ -21,6 +42,11 @@ function App() {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, isDarkMode ? 'dark' : 'light');
+    } catch {
+      // ignore storage errors
     }
   }, [isDarkMode]);
 
@@ -91,11 +117,13 @@ function App() {
 
       <AnimatePresence>
         {showTarot && (
-          <TarotView
-            onBack={() => setShowTarot(false)}
-            dreamText={dreamData?.dreamText}
-            emotion={dreamData?.analysis?.emotion}
-          />
+          <Suspense fallback={<ViewLoader />}>
+            <TarotView
+              onBack={() => setShowTarot(false)}
+              dreamText={dreamData?.dreamText}
+              emotion={dreamData?.analysis?.emotion}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
 
@@ -126,9 +154,9 @@ function App() {
               setActiveTab('topology'); // Jump directly to topology to show the updated data
               showToast("解析完成，可继续进行塔罗三牌联动解读"); 
             }} /></motion.div>}
-            {activeTab === 'topology' && <motion.div key="topology" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} transition={{ duration: 0.2 }}><TopologyView onBack={() => setActiveTab('capture')} analysisData={dreamData?.analysis} onOpenTarot={() => setShowTarot(true)} /></motion.div>}
-            {activeTab === 'insights' && <motion.div key="insights" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} transition={{ duration: 0.2 }}><InsightsView dreamData={dreamData} /></motion.div>}
-            {activeTab === 'settings' && <motion.div key="settings" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} transition={{ duration: 0.2 }}><SettingsView /></motion.div>}
+            {activeTab === 'topology' && <motion.div key="topology" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} transition={{ duration: 0.2 }}><Suspense fallback={<ViewLoader />}><TopologyView onBack={() => setActiveTab('capture')} analysisData={dreamData?.analysis} onOpenTarot={() => setShowTarot(true)} /></Suspense></motion.div>}
+            {activeTab === 'insights' && <motion.div key="insights" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} transition={{ duration: 0.2 }}><Suspense fallback={<ViewLoader />}><InsightsView dreamData={dreamData} /></Suspense></motion.div>}
+            {activeTab === 'settings' && <motion.div key="settings" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} transition={{ duration: 0.2 }}><Suspense fallback={<ViewLoader />}><SettingsView /></Suspense></motion.div>}
           </AnimatePresence>
         </main>
       </div>
